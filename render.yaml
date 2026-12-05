@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: mess-ordering
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: MESS_ADMIN_EMAIL
+        value: mess-admin@example.com
+      - key: MESS_ADMIN_PASSWORD
+        sync: false
+      - key: DATABASE_PATH
+        value: /tmp/mess_ordering.db

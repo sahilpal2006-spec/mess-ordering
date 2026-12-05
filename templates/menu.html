@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Today’s menu · Mess Ordering{% endblock %}
+{% block content %}
+<section class="hero hero-premium">
+  <div class="hero-copy">
+    <span class="eyebrow">CAMPUS FOOD, MADE WITH HEART</span>
+    <h1>Your break.<br><em>Your kind of good.</em></h1>
+    <p>Fresh, comforting meals from your campus kitchen. Order ahead, skip the queue, and savour the little pause in your day.</p>
+    <a class="button" href="#menu">Find your favourite <span>↓</span></a>
+    <div class="hero-note"><span class="dot"></span> Made fresh on campus <span class="separator">·</span> Pay at pickup</div>
+  </div>
+  <div class="hero-art hero-photo" role="img" aria-label="A freshly prepared Indian meal with dal, rice, and roti">
+    <div class="hero-photo-shade"></div>
+    <div class="hero-stamp"><span>THE MESS SPECIAL</span><strong>Made fresh.<br>Feels like home.</strong><small>GOOD FOOD · GOOD MOOD</small></div>
+    <div class="hero-photo-credit">Fresh from our campus kitchen</div>
+  </div>
+</section>
+
+<section id="menu" class="menu-section">
+  <div class="section-heading"><div><span class="eyebrow">A LITTLE SOMETHING FOR EVERY CRAVING</span><h2>What sounds good?</h2></div><span class="today-chip"><span class="dot"></span> Today’s menu</span></div>
+  <div class="meal-tabs">{% for category in categories %}<a href="#{{ category|lower }}">{{ category }} <span>{{ grouped[category]|length }}</span></a>{% endfor %}</div>
+  {% for category in categories %}
+  <section class="meal-group" id="{{ category|lower }}">
+    <div class="meal-title"><div><span class="meal-kicker">{{ '%02d'|format(loop.index) }} / MEAL TIME</span><h3>{{ category }}</h3><p>{% if category=='Breakfast' %}A brighter start to your day{% elif category=='Lunch' %}The little midday reset{% elif category=='Snacks' %}For the in-between moments{% else %}A cosy end to the day{% endif %}</p></div><span class="meal-count">{{ grouped[category]|length }} dishes <span>↗</span></span></div>
+    {% if grouped[category] %}<div class="menu-grid">{% for item in grouped[category] %}
+      <article class="food-card {% if not item.is_available %}unavailable{% endif %}">
+        <div class="food-image {% if item.image_url %}has-image{% endif %}">{% if item.image_url %}<img src="{{ item.image_url }}" alt="{{ item.name }} — freshly prepared campus meal" loading="lazy">{% else %}<span class="food-placeholder">☕</span>{% endif %}
+          <span class="food-category">{{ category }}</span>{% if not item.is_available %}<span class="sold-out">Sold out today</span>{% endif %}
+        </div>
+        <div class="food-info"><div class="food-name-row"><h4>{{ item.name }}</h4><span class="price">₹{{ '%.0f'|format(item.price) }}</span></div><p>{{ item.description }}</p><div class="food-card-bottom"><span class="availability {% if item.is_available %}available{% else %}not-available{% endif %}"><i></i>{% if item.is_available %}Ready to order{% else %}Unavailable{% endif %}</span>{% if item.is_available %}<form method="post" action="{{ url_for('add_to_cart', item_id=item.id) }}"><button class="add-button" aria-label="Add {{ item.name }} to cart"><span>+</span><small>Add</small></button></form>{% endif %}</div></div>
+      </article>
+    {% endfor %}</div>{% else %}<div class="empty-inline">No {{ category|lower }} dishes on today’s menu yet.</div>{% endif %}
+  </section>
+  {% endfor %}
+  <div class="menu-footer-note"><span>✳</span> Something special cooking? Check back soon for new dishes from the mess.</div>
+</section>
+{% endblock %}
